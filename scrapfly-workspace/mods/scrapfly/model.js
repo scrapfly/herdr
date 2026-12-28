@@ -145,15 +145,20 @@ export function localAgents(agents, spaces) {
   return agents.filter((agent) => local.has(agent.space)).sort((a, b) => Number(b.focused) - Number(a.focused));
 }
 
-function panelPath(node) {
+function layoutPath(node, matches) {
   if (!node) return null;
-  if (node.content?.mod === "scrapfly" && !node.content.props?.button) return [node];
+  if (matches(node.content)) return [node];
   for (const child of [...(node.children ?? []), ...(node.floating ?? [])]) {
-    const path = panelPath(child);
+    const path = layoutPath(child, matches);
     if (path) return [node, ...path];
   }
   return null;
 }
+
+const isPanel = (content) => content?.mod === "scrapfly" && !content.props?.button;
+const isWorkspaceList = (content) => ["scrapfly-spaces", "scrapfly-agents"].includes(content?.mod);
+
+export const hasWorkspaceList = (root) => layoutPath(root, isWorkspaceList) !== null;
 
 function stackShows(stack) {
   const visible = (stack.children ?? []).filter((child) => !child.hidden);
@@ -171,7 +176,7 @@ function hideTarget(path) {
 }
 
 export function panelAction(root) {
-  const path = panelPath(root);
+  const path = layoutPath(root, isPanel);
   if (!path) return { shown: null, commands: [["mod.open", { name: "scrapfly" }]] };
   const shows = path.filter((node) => node.hidden).map((node) => ["layout.show", { id: node.id }]);
   const selects = path.slice(0, -1).flatMap((node, index) => {

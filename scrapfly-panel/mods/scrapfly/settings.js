@@ -1,8 +1,8 @@
 import { div, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
-import { setShared, settings, shared, theme } from "herdr";
+import { layout, setShared, settings, shared, theme } from "herdr";
 import { watchCredits, WARNED_KEY } from "./credits.js";
-import { ACCENTS, lastOptions, positiveInt, readSettings, SCENES } from "./model.js";
+import { ACCENTS, hasWorkspaceList, lastOptions, positiveInt, readSettings, SCENES } from "./model.js";
 
 const SETTINGS_KEY = "scrapfly.settings";
 const ACCENT_NAMES = { blue: "Blue", cyan: "Cyan", green: "Green", orange: "Orange", purple: "Purple", pink: "Pink" };
@@ -125,8 +125,8 @@ export class Settings {
         (_event, cx) => this.set("scene", scene, cx)))),
       () => this.section(t, "Accent", Object.entries(ACCENTS).map(([accent, color]) => this.swatch(t, `sf-accent-${accent}`,
         current.accent === accent, theme()[color], ACCENT_NAMES[accent], (_event, cx) => this.set("accent", accent, cx)))),
-      () => this.section(t, "Rows", [false, true].map((compact) => this.choice(t, `sf-rows-${compact ? "compact" : "normal"}`,
-        current.compact === compact, compact ? "Compact" : "Normal", null, (_event, cx) => this.set("compact", compact, cx)))),
+      hasWorkspaceList(layout()) && (() => this.section(t, "Rows", [false, true].map((compact) => this.choice(t, `sf-rows-${compact ? "compact" : "normal"}`,
+        current.compact === compact, compact ? "Compact" : "Normal", null, (_event, cx) => this.set("compact", compact, cx))))),
       () => this.textSection(t, "Your name or team", "label"),
       () => this.textSection(t, "Message to the agent", "message"),
       () => this.textSection(t, "Low credits warning", "lowCredits"),
