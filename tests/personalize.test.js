@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { beforeEach, test } from "node:test";
 import { agentMessage, shownUrl, withNote } from "../scrapfly-panel/mods/scrapfly/cli.js";
@@ -13,36 +12,7 @@ import {
   SCENES,
   tinted,
 } from "../scrapfly-panel/mods/scrapfly/model.js";
-
-const app = { data: new Map(), notices: [], writes: [], focuses: 0, props: {}, home: "", exec: () => {} };
-globalThis.fakeHerdr = app;
-
-const APP_MODULES = ["herdr", "gpui-kit", "gpui-base"];
-const FAKE_APP = `data:text/javascript,${encodeURIComponent(`
-  const app = globalThis.fakeHerdr;
-  export const shared = (key) => app.data.has(key) ? JSON.parse(app.data.get(key)) : undefined;
-  export const setShared = (key, value) => { app.writes.push(key); app.data.set(key, JSON.stringify(value)); };
-  export const props = () => app.props;
-  export const checking = () => true;
-  export const window = () => null;
-  export const agents = () => [], spaces = () => [], keys = () => [], layout = () => null;
-  export const appHome = () => app.home, closeOverlay = () => {}, run = () => {}, exec = (...args) => app.exec(...args), nextCommand = () => {};
-  export class View {}
-  export const notify = (notice) => app.notices.push(notice);
-  export const settings = () => ({ dark: false });
-  export const theme = () => ({});
-  export const div = () => {}, image = div, svg = div, h_flex = div, v_flex = div;
-  export const Input = {}, Editor = {}, EditorState = { new: () => ({}) };
-  export const ScrollHandle = { new: () => ({}) };
-  export const InputState = { new: () => {
-    let text = "";
-    return { value: () => text, set_value: (next) => { text = next; }, on() {}, focus: () => app.focuses++ };
-  } };
-`)}`;
-registerHooks({
-  resolve: (specifier, context, next) =>
-    APP_MODULES.includes(specifier) ? { url: FAKE_APP, shortCircuit: true } : next(specifier, context),
-});
+import { app, resetApp } from "./app.js";
 
 const { shared, setShared } = await import("herdr");
 const { InputState } = await import("gpui-base");
@@ -89,12 +59,7 @@ function view(props = {}) {
   return scrapfly;
 }
 
-beforeEach(() => {
-  app.data.clear();
-  app.notices.length = 0;
-  app.writes.length = 0;
-  app.focuses = 0;
-});
+beforeEach(resetApp);
 
 test("missing or broken saved settings open the panel with its defaults", () => {
   for (const value of [undefined, null, "broken", 42, true, [], [CHOSEN], {}]) {
