@@ -51,13 +51,28 @@ Names, folder icons, terminal text and credits are blurred in the screenshots.
 
    The agent reads the files first and tells you if a mod reaches the network or runs programs. After adding the layout, `ctrl-shift-l` switches back to your own.
 
-   The Scrapfly layout follows your system's light and dark mode, and its button opens or closes the panel. Copy its two theme files into `themes/` along with the layout and its four mods.
+   The Scrapfly layout follows your system's light and dark mode, and its button opens or closes the panel. If you add it by hand, copy its two theme files into `themes/` along with the layout and its four mods.
+
+Tested with Herdr 0.1.21 and Scrapfly CLI 1.3.0.
 
 ## Credits and privacy
 
 - Scrapes and crawls start only when you click, and use your Scrapfly credits. The panel shows the cost afterwards.
-- Your settings and saved scrapes stay on your computer, as plain text.
+- Your settings, saved scrapes and crawl list are stored on your computer, as plain text.
+- Every scraped page is saved in `data/scrapfly/` in your Herdr folder. After each scrape, pages older than 7 days are deleted, except the newest 20.
+- "Send to agent" gives the agent the page address and where to read the content, so it can reach the agent's model provider.
+- Web pages are untrusted. A page can contain instructions aimed at your agent, and the note we send with it can't fully prevent that. Don't send pages you don't trust to an agent that runs commands without asking.
 - The panel runs the `scrapfly` CLI on your computer and never reads your API key.
 - Crawls started elsewhere have to be added by their ID, because the CLI can't list them.
+
+## Develop
+
+The tests need Node 22.15 or later and no packages:
+
+```bash
+node --test tests/*.test.js
+```
+
+The panel mod is in both folders, so each one can be installed alone. Edit `scrapfly-panel/mods/scrapfly`, then copy it over `scrapfly-workspace/mods/scrapfly`. A test fails if they differ.
 
 See the [Scrapfly docs](https://scrapfly.io/docs) for the products.
