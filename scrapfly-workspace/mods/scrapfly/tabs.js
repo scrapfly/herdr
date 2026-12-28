@@ -282,7 +282,8 @@ export class Crawls {
           (event, cx) => {
             if (!running || !repeatedClick(event)) this.remove(cx, crawl.id);
           },
-          { tip: running ? "Removes it from this list only. It may still be running." : "Removes it from this list only" }))))
+          { tip: running ? "Removes it from this list only. It may still be running." : "Removes it from this list only" })))
+        .child(panel.copyButton(t, `${id}-copy`, "Copy ID", crawl.id)))
       .when(crawl.state === "done", (el) => el.child(panel.sendPanel(t, `${id}-send`, crawl.id,
         () => crawlMessage({ ...crawl, url: crawl.url ?? crawl.id }))));
   }
