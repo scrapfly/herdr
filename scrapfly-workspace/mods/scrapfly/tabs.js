@@ -130,6 +130,7 @@ export class Crawls {
       const crawl = await readCrawl(exec, id);
       this.write((list) => updateCrawl(list, crawl));
       this.pollErrors.delete(id);
+      if (this.confirm === `remove:${id}`) this.confirm = null;
       if (crawl.state !== "running") {
         this.cancelErrors.delete(id);
         this.panel.loadAccount(cx);
@@ -215,8 +216,8 @@ export class Crawls {
   cancel(cx, id) {
     if (this.cancelling.has(id)) return;
     this.cancelErrors.delete(id);
-    if (this.confirm !== id) {
-      this.confirm = id;
+    if (this.confirm !== `cancel:${id}`) {
+      this.confirm = `cancel:${id}`;
       cx.notify();
       return;
     }
@@ -236,6 +237,13 @@ export class Crawls {
   }
 
   remove(cx, id) {
+    const running = this.list()?.some((crawl) => crawl.id === id && crawl.state === "running");
+    if (running && this.confirm !== `remove:${id}`) {
+      this.confirm = `remove:${id}`;
+      cx.notify();
+      return;
+    }
+    this.confirm = null;
     this.write((list) => list.filter((crawl) => crawl.id !== id || !canRemove(crawl, this.pollErrors.has(id))));
     this.pollErrors.delete(id);
     this.cancelErrors.delete(id);
@@ -264,10 +272,10 @@ export class Crawls {
       .children(errors.map((error) => div().text_size(11).text_color(t.ansi1).child(error)))
       .child(h_flex().gap(6).flex_wrap()
         .when(running, (el) => el.child(panel.button(t, `${id}-cancel`,
-          cancelling ? "Cancelling…" : this.confirm === crawl.id ? "Confirm cancel" : "Cancel",
+          cancelling ? "Cancelling…" : this.confirm === `cancel:${crawl.id}` ? "Confirm cancel" : "Cancel",
           (_event, cx) => this.cancel(cx, crawl.id), { disabled: cancelling })))
         .when(crawl.state === "done", (el) => el.child(panel.sendButton(t, `${id}-send`, crawl.id)))
-        .when(canRemove(crawl, Boolean(pollError)), (el) => el.child(panel.button(t, `${id}-remove`, "Remove",
+        .when(canRemove(crawl, Boolean(pollError)), (el) => el.child(panel.button(t, `${id}-remove`, this.confirm === `remove:${crawl.id}` ? "Confirm remove" : "Remove",
           (_event, cx) => this.remove(cx, crawl.id),
           { tip: running ? "Removes it from this list only. It may still be running." : "Removes it from this list only" }))))
       .when(crawl.state === "done", (el) => el.child(panel.sendPanel(t, `${id}-send`, crawl.id,
