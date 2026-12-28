@@ -13,6 +13,7 @@ const STOP_KINDS = ["login", "missing", "quota"];
 const NOTHING_STARTED = [...STOP_KINDS, "rate"];
 const UNREADABLE = "The saved crawl list can't be read";
 const startedUrls = new Map();
+const repeatedClick = (event) => event?.click_count > 1;
 
 export class Crawls {
   constructor(panel) {
@@ -273,10 +274,14 @@ export class Crawls {
       .child(h_flex().gap(6).flex_wrap()
         .when(running, (el) => el.child(panel.button(t, `${id}-cancel`,
           cancelling ? "Cancelling…" : this.confirm === `cancel:${crawl.id}` ? "Confirm cancel" : "Cancel",
-          (_event, cx) => this.cancel(cx, crawl.id), { disabled: cancelling })))
+          (event, cx) => {
+            if (!repeatedClick(event)) this.cancel(cx, crawl.id);
+          }, { disabled: cancelling })))
         .when(crawl.state === "done", (el) => el.child(panel.sendButton(t, `${id}-send`, crawl.id)))
         .when(canRemove(crawl, Boolean(pollError)), (el) => el.child(panel.button(t, `${id}-remove`, this.confirm === `remove:${crawl.id}` ? "Confirm remove" : "Remove",
-          (_event, cx) => this.remove(cx, crawl.id),
+          (event, cx) => {
+            if (!running || !repeatedClick(event)) this.remove(cx, crawl.id);
+          },
           { tip: running ? "Removes it from this list only. It may still be running." : "Removes it from this list only" }))))
       .when(crawl.state === "done", (el) => el.child(panel.sendPanel(t, `${id}-send`, crawl.id,
         () => crawlMessage({ ...crawl, url: crawl.url ?? crawl.id }))));
@@ -405,7 +410,9 @@ export class Browsers {
         .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.muted)
           .child(`${session.pool} · ${formatDuration(session.runtimeMs)}`))
         .child(this.panel.button(t, `${id}-close`, closing ? "Closing…" : this.confirm === session.id ? "Confirm close" : "Close",
-          (_event, cx) => this.close(cx, session.id), { disabled: closing })))
+          (event, cx) => {
+            if (!repeatedClick(event)) this.close(cx, session.id);
+          }, { disabled: closing })))
       .when(Boolean(error), (el) => el.child(div().text_size(11).text_color(t.ansi1).child(error)));
   }
 
