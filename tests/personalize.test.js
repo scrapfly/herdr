@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { beforeEach, test } from "node:test";
-import { agentMessage, withNote } from "../scrapfly-panel/mods/scrapfly/cli.js";
+import { agentMessage, shownUrl, withNote } from "../scrapfly-panel/mods/scrapfly/cli.js";
 import {
   lastOptions,
   readSettings,
@@ -11,7 +11,6 @@ import {
   savedList,
   savedName,
   SCENES,
-  shownUrl,
   tinted,
 } from "../scrapfly-panel/mods/scrapfly/model.js";
 

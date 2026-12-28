@@ -1,4 +1,4 @@
-import { addCrawl, cleanUrl, fileStamp, hideLogin, updateCrawl } from "./cli.js";
+import { addCrawl, cleanUrl, fileStamp, hideLogin, shownUrl, updateCrawl } from "./cli.js";
 
 export const DASHBOARD = "https://scrapfly.io/dashboard";
 const START_TIMEOUT_MS = 160_000;
@@ -50,7 +50,6 @@ export const isLow = (remaining, level) => level !== null && remaining < level;
 export const SAVED_MAX = 20;
 
 export const hasLogin = (url) => hideLogin(url) !== url;
-export const shownUrl = (url) => hideLogin(url).replace(/([?#]).*/s, "$1…");
 export const savedName = (url) => url.replace(/^[a-z]+:\/\//i, "").replace(/[?#].*/s, "").replace(/\/$/, "");
 
 const isSaved = (item) =>
@@ -100,8 +99,9 @@ export function splitStarts(pending, now) {
   };
 }
 
-export function isStarting(pending, url, now) {
-  return splitStarts(pending, now).starting.some(([, start]) => start.url === url);
+export function isStarting(pending, url, now, known = new Map()) {
+  return splitStarts(pending, now).starting.some(([key, start]) =>
+    known.has(key) ? known.get(key) === hideLogin(url) : shownUrl(start.url) === shownUrl(url));
 }
 
 export function canRemove(crawl, statusFailed) {

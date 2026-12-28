@@ -1,7 +1,7 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
 import { exec, setShared, shared } from "herdr";
-import { addCrawl, cancelCrawl, cleanUrl, closeBrowser, crawlMessage, hideLogin, isCrawlId, listBrowsers, readCrawl, startCrawl, stopNote, updateCrawl } from "./cli.js";
+import { addCrawl, cancelCrawl, cleanUrl, closeBrowser, crawlMessage, hideLogin, isCrawlId, listBrowsers, readCrawl, shownUrl, startCrawl, stopNote, updateCrawl } from "./cli.js";
 import { canRemove, crawlList, DASHBOARD, formatDuration, isStarting, pendingStarts, positiveInt, putCrawl, splitStarts } from "./model.js";
 import { remember, restored } from "./settings.js";
 
@@ -12,6 +12,7 @@ const BROWSERS_MS = 15_000;
 const STOP_KINDS = ["login", "missing", "quota"];
 const NOTHING_STARTED = [...STOP_KINDS, "rate"];
 const UNREADABLE = "The saved crawl list can't be read";
+const startedUrls = new Map();
 
 export class Crawls {
   constructor(panel) {
@@ -66,6 +67,7 @@ export class Crawls {
   }
 
   forgetStart(key) {
+    startedUrls.delete(key);
     this.writePending(({ [key]: _gone, ...rest }) => rest);
   }
 
@@ -149,7 +151,7 @@ export class Crawls {
     const invalid = !url ? "Enter a web address, like https://example.com"
       : !maxPages || !maxCredits ? "Max pages and Max credits must be whole numbers above 0"
       : this.unreadable() ? `${UNREADABLE}, so nothing was started. Clear it first.`
-      : isStarting(this.pending(), hideLogin(url), Date.now()) ? `A crawl of ${hideLogin(url)} is already starting. Wait for it to finish.` : null;
+      : isStarting(this.pending(), url, Date.now(), startedUrls) ? `A crawl of ${shownUrl(url)} is already starting. Wait for it to finish.` : null;
     this.startError = invalid ? { message: invalid, hint: null } : null;
     if (invalid) {
       cx.notify();
@@ -157,7 +159,8 @@ export class Crawls {
     }
     this.starting = true;
     const key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-    const record = { url: hideLogin(url), startedAt: Date.now() };
+    const record = { url: shownUrl(url), startedAt: Date.now() };
+    startedUrls.set(key, hideLogin(url));
     this.startKey = key;
     this.writePending((pending) => ({ ...pending, [key]: record }));
     cx.notify();
@@ -249,11 +252,12 @@ export class Crawls {
     const counts = crawl.visited === undefined ? "Waiting for status"
       : `${crawl.visited} visited · ${crawl.failed} failed · ${crawl.queued} queued · ${crawl.credits} ${crawl.credits === 1 ? "credit" : "credits"}`;
     const id = `sf-crawl-${crawl.id}`;
+    const address = crawl.url ? shownUrl(crawl.url) : crawl.id;
     const cancelling = this.cancelling.has(crawl.id);
     return v_flex().flex_none().p(8).gap(4).border(1).border_dashed().border_color(t.border).bg(t.surface)
       .child(h_flex().gap(8).items_center()
-        .child(h_flex().id(`${id}-url`).flex_1().min_w(0).tooltip(crawl.url ?? crawl.id)
-          .child(div().min_w(0).truncate().text_size(12).text_color(t.foreground).child(crawl.url ?? crawl.id)))
+        .child(h_flex().id(`${id}-url`).flex_1().min_w(0).tooltip(address)
+          .child(div().min_w(0).truncate().text_size(12).text_color(t.foreground).child(address)))
         .child(div().flex_none().text_size(11).text_color(color).child(crawl.state)))
       .child(div().text_size(11).text_color(t.muted).child(counts))
       .when(Boolean(note), (el) => el.child(div().text_size(11).text_color(t.ansi3).child(`Stopped early: ${note}`)))
@@ -274,8 +278,8 @@ export class Crawls {
     const id = `sf-start-${key}`;
     return v_flex().flex_none().p(8).gap(4).border(1).border_dashed().border_color(t.border).bg(t.surface)
       .child(div().text_size(12).text_color(doubtful ? t.ansi3 : t.muted).child(doubtful
-        ? `This crawl may have started: ${start.url}. Check your dashboard before starting it again.`
-        : `Starting a crawl of ${start.url}…`))
+        ? `This crawl may have started: ${shownUrl(start.url)}. Check your dashboard before starting it again.`
+        : `Starting a crawl of ${shownUrl(start.url)}…`))
       .when(doubtful, (el) => el.child(h_flex().gap(6)
         .child(this.panel.button(t, `${id}-dashboard`, "Dashboard", (_event, cx) => cx.open_url(DASHBOARD), { tip: DASHBOARD }))
         .child(this.panel.button(t, `${id}-dismiss`, "Dismiss", (_event, cx) => {

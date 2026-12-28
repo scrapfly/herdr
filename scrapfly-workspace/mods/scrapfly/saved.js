@@ -1,8 +1,8 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
 import { setShared, shared } from "herdr";
-import { cleanUrl, hideLogin } from "./cli.js";
-import { hasLogin, SAVED_MAX, savedList, savedName, saveScrape, shownUrl } from "./model.js";
+import { cleanUrl, hideLogin, shownUrl } from "./cli.js";
+import { hasLogin, SAVED_MAX, savedList, savedName, saveScrape } from "./model.js";
 
 const SAVED_KEY = "scrapfly.saved";
 
