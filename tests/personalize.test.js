@@ -267,7 +267,7 @@ test("the 21st saved scrape is refused until one is removed, and a saved one can
   assert.equal(saved.list().length, 20);
 });
 
-test("a saved list with one unreadable item is reported and never overwritten", () => {
+test("an unreadable saved item is skipped and kept through every write", () => {
   for (const value of [undefined, null, []]) assert.deepEqual(savedList(value), []);
   for (const bad of [
     null,
@@ -280,15 +280,14 @@ test("a saved list with one unreadable item is reported and never overwritten", 
     item(2, { url: "--output=/tmp/page.md" }),
   ]) {
     setShared(SAVED_KEY, [item(1), bad, item(3)]);
-    const before = shared(SAVED_KEY);
-    const { saved, type, save, rename } = savedTab();
-    assert.equal(saved.list(), null, JSON.stringify(bad));
-    type(PAGE_URL);
-    assert.equal(saved.canSave(), false);
+    const skipped = shared(SAVED_KEY)[1];
+    const { saved, save, rename } = savedTab();
+    assert.deepEqual(saved.list(), [item(1), item(3)], JSON.stringify(bad));
     save(PAGE_URL);
     rename(item(1), "Shop");
-    saved.remove(cx, "s1");
-    assert.deepEqual(shared(SAVED_KEY), before, JSON.stringify(bad));
+    saved.remove(cx, "s3");
+    assert.deepEqual(shared(SAVED_KEY).map((entry) => entry?.url ?? entry), [PAGE_URL, item(1).url, skipped?.url ?? skipped], JSON.stringify(bad));
+    assert.deepEqual(shared(SAVED_KEY).at(-1), skipped, JSON.stringify(bad));
   }
   for (const value of ["broken", 42, { 0: item(1) }]) assert.equal(savedList(value), null, JSON.stringify(value));
 });
@@ -307,7 +306,7 @@ test("an address with a login is never saved, and an @ elsewhere is fine", () =>
     assert.match(saved.notice(), /contains a login/, url);
     save(url);
     assert.deepEqual(saved.list(), [], url);
-    assert.equal(savedList([item(1), item(2, { url })]), null, url);
+    assert.deepEqual(savedList([item(1), item(2, { url })]), [item(1)], url);
   }
   save("https://example.com/@shop?mail=ops@example.com");
   assert.equal(saved.list().length, 1);

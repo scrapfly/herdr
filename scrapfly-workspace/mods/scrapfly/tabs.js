@@ -2,7 +2,7 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
 import { exec, setShared, shared } from "herdr";
 import { addCrawl, cancelCrawl, cleanUrl, closeBrowser, crawlMessage, hideLogin, isCrawlId, listBrowsers, readCrawl, shownUrl, startCrawl, stopNote, updateCrawl } from "./cli.js";
-import { canRemove, crawlList, DASHBOARD, formatDuration, isStarting, pendingStarts, positiveInt, putCrawl, splitStarts } from "./model.js";
+import { canRemove, crawlList, DASHBOARD, formatDuration, isCrawl, isStarting, pendingStarts, positiveInt, putCrawl, splitStarts, withSkipped } from "./model.js";
 import { remember, restored } from "./settings.js";
 
 const CRAWLS_KEY = "scrapfly.crawls";
@@ -58,7 +58,7 @@ export class Crawls {
 
   write(change) {
     const list = this.list();
-    if (list) setShared(CRAWLS_KEY, change(list));
+    if (list) setShared(CRAWLS_KEY, withSkipped(shared(CRAWLS_KEY), change(list), isCrawl));
     return Boolean(list);
   }
 

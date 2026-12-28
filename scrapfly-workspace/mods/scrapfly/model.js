@@ -51,7 +51,7 @@ export const SAVED_MAX = 20;
 export const hasLogin = (url) => hideLogin(url) !== url;
 export const savedName = (url) => url.replace(/^[a-z]+:\/\//i, "").replace(/[?#].*/s, "").replace(/\/$/, "");
 
-const isSaved = (item) =>
+export const isSaved = (item) =>
   isObject(item) &&
   ["id", "name", "url"].every((key) => typeof item[key] === "string") &&
   typeof item.renderJs === "boolean" &&
@@ -59,9 +59,12 @@ const isSaved = (item) =>
   cleanUrl(item.url) === item.url &&
   !hasLogin(item.url);
 
+export const withSkipped = (stored, list, isValid) =>
+  Array.isArray(stored) ? [...list, ...stored.filter((item) => !isValid(item))] : list;
+
 export function savedList(value) {
   if (value === undefined || value === null) return [];
-  return Array.isArray(value) && value.every(isSaved) ? value : null;
+  return Array.isArray(value) ? value.filter(isSaved) : null;
 }
 
 export function saveScrape(list, entry) {
@@ -70,7 +73,7 @@ export function saveScrape(list, entry) {
   return list.length < SAVED_MAX ? [entry, ...list] : null;
 }
 
-const isCrawl = (crawl) =>
+export const isCrawl = (crawl) =>
   isObject(crawl) &&
   typeof crawl.id === "string" &&
   ["running", "done", "failed", "cancelled"].includes(crawl.state) &&
@@ -78,7 +81,7 @@ const isCrawl = (crawl) =>
 
 export function crawlList(value) {
   if (value === undefined || value === null) return [];
-  return Array.isArray(value) && value.every(isCrawl) ? value : null;
+  return Array.isArray(value) ? value.filter(isCrawl) : null;
 }
 
 const isStart = (start) => isObject(start) && typeof start.url === "string" && typeof start.startedAt === "number";

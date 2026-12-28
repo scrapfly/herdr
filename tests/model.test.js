@@ -99,9 +99,10 @@ test("a saved crawl list that can't be read is told apart from an empty one", ()
   assert.deepEqual(crawlList(undefined), []);
   assert.deepEqual(crawlList(null), []);
   const list = [{ id: "a", state: "done" }];
-  assert.equal(crawlList(list), list);
-  for (const value of ["[]", {}, [null], [{ id: 1, state: "done" }], [{ id: "a", state: "paused" }], [{ id: "a", state: "done", url: 5 }]]) {
-    assert.equal(crawlList(value), null, JSON.stringify(value));
+  assert.deepEqual(crawlList(list), list);
+  for (const value of ["[]", {}]) assert.equal(crawlList(value), null, JSON.stringify(value));
+  for (const bad of [null, { id: 1, state: "done" }, { id: "a", state: "paused" }, { id: "a", state: "done", url: 5 }]) {
+    assert.deepEqual(crawlList([bad, ...list]), list, JSON.stringify(bad));
   }
   assert.deepEqual(pendingStarts(undefined), {});
   for (const value of [[], "x", { a: null }, { a: { url: "https://example.com" } }]) {

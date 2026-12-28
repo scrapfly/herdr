@@ -2,7 +2,7 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
 import { setShared, shared } from "herdr";
 import { cleanUrl, hideLogin, shownUrl } from "./cli.js";
-import { hasLogin, SAVED_MAX, savedList, savedName, saveScrape } from "./model.js";
+import { hasLogin, isSaved, SAVED_MAX, savedList, savedName, saveScrape, withSkipped } from "./model.js";
 
 const SAVED_KEY = "scrapfly.saved";
 
@@ -23,7 +23,11 @@ export class Saved {
 
   change(change) {
     const list = this.list();
-    if (list) setShared(SAVED_KEY, change(list));
+    if (list) this.store(change(list));
+  }
+
+  store(list) {
+    setShared(SAVED_KEY, withSkipped(shared(SAVED_KEY), list, isSaved));
   }
 
   typed() {
@@ -42,7 +46,7 @@ export class Saved {
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     const next = saveScrape(list, { id, name: savedName(url), url, ...this.panel.options });
     this.refused = next ? null : url;
-    if (next) setShared(SAVED_KEY, next);
+    if (next) this.store(next);
     cx.notify();
   }
 
