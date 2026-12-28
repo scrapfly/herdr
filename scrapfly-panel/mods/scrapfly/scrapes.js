@@ -3,7 +3,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { setShared, shared } from "herdr";
 import { readdir, readFile } from "fs/promises";
 import { agentMessage, shownUrl } from "./cli.js";
-import { DASHBOARD, leftoverState, scrapeRecords } from "./model.js";
+import { DASHBOARD, leftoverState, repeatedClick, scrapeRecords } from "./model.js";
 
 const SCRAPES_KEY = "scrapfly.scrapes";
 const UNREADABLE = "The unfinished scrape list can't be read";
@@ -105,7 +105,8 @@ export class Scrapes {
       lost: `The scrape of ${url} may have used credits. No result file was saved.`,
       unknown: `Couldn't check for the result of the scrape of ${url}.`,
     }[state];
-    const dismiss = () => panel.button(t, `${id}-dismiss`, "Dismiss", (_event, cx) => {
+    const dismiss = () => panel.button(t, `${id}-dismiss`, "Dismiss", (event, cx) => {
+      if (repeatedClick(event)) return;
       this.forget(key);
       cx.notify();
     });

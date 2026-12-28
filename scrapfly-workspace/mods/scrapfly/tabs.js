@@ -2,7 +2,7 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex, InputState, ScrollHandle } from "gpui-base";
 import { exec, setShared, shared } from "herdr";
 import { addCrawl, cancelCrawl, cleanUrl, closeBrowser, crawlMessage, hideLogin, isCrawlId, listBrowsers, readCrawl, shownUrl, startCrawl, stopNote, updateCrawl } from "./cli.js";
-import { canRemove, crawlList, DASHBOARD, formatDuration, isCrawl, isStarting, pendingStarts, positiveInt, putCrawl, splitStarts, withSkipped } from "./model.js";
+import { canRemove, crawlList, DASHBOARD, formatDuration, isCrawl, isStarting, pendingStarts, positiveInt, putCrawl, repeatedClick, splitStarts, withSkipped } from "./model.js";
 import { remember, restored } from "./settings.js";
 
 const CRAWLS_KEY = "scrapfly.crawls";
@@ -14,7 +14,6 @@ const STOP_KINDS = [...GATE_KINDS, "quota"];
 const NOTHING_STARTED = [...STOP_KINDS, "rate"];
 const UNREADABLE = "The saved crawl list can't be read";
 const startedUrls = new Map();
-const repeatedClick = (event) => event?.click_count > 1;
 
 export class Crawls {
   constructor(panel) {
@@ -281,7 +280,7 @@ export class Crawls {
         .when(crawl.state === "done", (el) => el.child(panel.sendButton(t, `${id}-send`, crawl.id)))
         .when(canRemove(crawl, Boolean(pollError)), (el) => el.child(panel.button(t, `${id}-remove`, this.confirm === `remove:${crawl.id}` ? "Confirm remove" : "Remove",
           (event, cx) => {
-            if (!running || !repeatedClick(event)) this.remove(cx, crawl.id);
+            if (!repeatedClick(event)) this.remove(cx, crawl.id);
           },
           { tip: running ? "Removes it from this list only. It may still be running." : "Removes it from this list only" })))
         .child(panel.copyButton(t, `${id}-copy`, "Copy ID", crawl.id)))
@@ -297,7 +296,8 @@ export class Crawls {
         : `Starting a crawl of ${shownUrl(start.url)}…`))
       .when(doubtful, (el) => el.child(h_flex().gap(6)
         .child(this.panel.button(t, `${id}-dashboard`, "Dashboard", (_event, cx) => cx.open_url(DASHBOARD), { tip: DASHBOARD }))
-        .child(this.panel.button(t, `${id}-dismiss`, "Dismiss", (_event, cx) => {
+        .child(this.panel.button(t, `${id}-dismiss`, "Dismiss", (event, cx) => {
+          if (repeatedClick(event)) return;
           this.forgetStart(key);
           cx.notify();
         }))));

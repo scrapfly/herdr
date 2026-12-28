@@ -362,6 +362,22 @@ test("a finished crawl is removed with one click", async () => {
   assert.ok(!panel.text().includes(PAGE_URL));
 });
 
+test("a double-click on Remove takes away one finished crawl, not the one that moves up", async () => {
+  setShared(CRAWLS_KEY, [{ id: FIRST_ID, url: PAGE_URL, state: "done" }, { id: SECOND_ID, url: "https://example.com/", state: "done" }]);
+  const crawls = await openTab("Crawls");
+  await crawls.doubleClick("Remove", "Remove");
+  assert.deepEqual(crawlIds(), [SECOND_ID]);
+});
+
+test("a double-click on Dismiss takes away one scrape, not the one that moves up", async () => {
+  for (const address of ["https://example.com/one", "https://example.com/two"]) writeFileSync(await cutOffScrape(address), "# Page");
+  const scrapes = await openPanel();
+  await scrapes.tick();
+  await scrapes.tick();
+  await scrapes.doubleClick("Dismiss", "Dismiss");
+  assert.equal(Object.keys(shared(SCRAPES_KEY)).length, 1);
+});
+
 test("a cancel that fails says why and keeps the crawl", async () => {
   const panel = await runningCrawl();
   app.cli["crawl cancel"] = failure({ message: "API Error: server error", http_status: 500 });

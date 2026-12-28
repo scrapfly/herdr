@@ -1,6 +1,7 @@
 import { addCrawl, cleanUrl, CRAWL_START_TIMEOUT_MS, fileStamp, hideLogin, SCRAPE_TIMEOUT_MS, shownUrl, updateCrawl } from "./cli.js";
 
 export const DASHBOARD = "https://scrapfly.io/dashboard";
+export const repeatedClick = (event) => event?.click_count > 1;
 const RESULT_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
