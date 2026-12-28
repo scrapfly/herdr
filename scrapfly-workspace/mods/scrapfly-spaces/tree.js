@@ -60,6 +60,8 @@ export function readTree({ folders, parents }) {
   return tree;
 }
 
+export const folderMachines = (tree) => [...tree.folders.values()].map((folder) => folder.on);
+
 export function isWithin(tree, id, ancestor) {
   for (let at = id; at; at = tree.folders.get(at)?.parent) {
     if (at === ancestor) return true;

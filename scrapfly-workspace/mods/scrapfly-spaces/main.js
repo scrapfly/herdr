@@ -5,7 +5,7 @@ import { accentName, folderColor, groupByMachine, iconSpec, machineProblem, rowH
 import { moveItem, toggleFolder } from "./edits.js";
 import { Overlay, openFolderMenu, openNameDialog, openSpaceMenu } from "./overlay.js";
 import { saved, write } from "./store.js";
-import { HEADER_HEIGHT, dropAt, listRows, readable, readTree } from "./tree.js";
+import { HEADER_HEIGHT, dropAt, folderMachines, listRows, readable, readTree } from "./tree.js";
 
 const MACHINES_MS = 15_000;
 const DRAG_PX = 4;
@@ -191,7 +191,7 @@ export default class ScrapflySpaces extends View {
     const stored = saved();
     const tree = readTree(stored);
     const look = { height: rowHeight(settings), accent: accentName(settings), styles: readable(stored) ? stored.styles : null };
-    const groups = groupByMachine(spaces(), this.listed.map((machine) => machine.name));
+    const groups = groupByMachine(spaces(), [...this.listed.map((machine) => machine.name), ...folderMachines(tree)]);
     const entries = groups.flatMap((group) => [
       ...(groups.length > 1 ? [{ machine: group.machine }] : []),
       ...listRows(tree, group.spaces, group.machine),

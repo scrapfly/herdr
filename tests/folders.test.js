@@ -11,7 +11,7 @@ import {
   toggleFolder,
 } from "../scrapfly-workspace/mods/scrapfly-spaces/edits.js";
 import { ICONS, groupByMachine, iconSpec, rowHeight } from "../scrapfly-workspace/mods/scrapfly-spaces/model.js";
-import { dropAt, listRows, readTree } from "../scrapfly-workspace/mods/scrapfly-spaces/tree.js";
+import { dropAt, folderMachines, listRows, readTree } from "../scrapfly-workspace/mods/scrapfly-spaces/tree.js";
 
 const FOLDERS = "space.folders";
 const PARENTS = "space.folders.parents";
@@ -363,6 +363,17 @@ test("two folders saved inside each other are both drawn, and one can be moved i
   assert.deepEqual(draw(state, spaces), ["w/", "  a", "n/", "  b"]);
   const next = apply(state, moveItem(raw(state), { kind: "folder", id: "n" }, inside("w"), ["a", "b"]));
   assert.deepEqual(draw(next, spaces), ["w/", "  n/", "    b", "  a"]);
+});
+
+test("folders on a machine that was removed are still drawn, even with none of its spaces left", () => {
+  const state = { [FOLDERS]: { root: [folder("w", ["a"]), folder("old", ["gone/a"], { on: "gone" })], projects: {} } };
+  const spaces = open("a");
+  const tree = readTree(raw(state));
+  const drawn = groupByMachine(spaces, folderMachines(tree)).map(({ machine, spaces: own }) => [
+    machine,
+    listRows(tree, own, machine).flatMap((row) => (row.folder ? [row.folder.id] : [])),
+  ]);
+  assert.deepEqual(drawn, [[null, ["w"]], ["gone", ["old"]]]);
 });
 
 test("without saved folders every machine lists its spaces in Herdr's order", () => {
