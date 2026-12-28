@@ -7,6 +7,7 @@ import { creditsStrip, watchCredits } from "./credits.js";
 import { Keyboard } from "./focus.js";
 import { DASHBOARD, localAgents, oldResultFiles, panelAction, tinted } from "./model.js";
 import { Saved } from "./saved.js";
+import { Scrapes } from "./scrapes.js";
 import { currentSettings, picture, remember, restored, Settings } from "./settings.js";
 import { Browsers, Crawls } from "./tabs.js";
 
@@ -52,10 +53,12 @@ export default class Scrapfly extends View {
     this.picker = null;
     this.sending = false;
     this.sent = null;
+    this.copied = null;
     this.url = InputState.new({ placeholder: "https://example.com" });
     this.url.on("submit", (_event, cx) => this.submit(cx));
     this.url.on("change", (_event, cx) => cx.notify());
     this.saved = new Saved(this);
+    this.scrapes = new Scrapes(this);
     this.viewer = EditorState.new({ language: "text", readonly: true, line_numbers: false, folding: false, soft_wrap: true, font_size: 12 });
     this.crawls = new Crawls(this);
     this.browsers = new Browsers(this);
@@ -83,6 +86,7 @@ export default class Scrapfly extends View {
     this.keyboard.bind(cx);
     if (this.scraping) cx.notify();
     this.crawls.watchStarts(cx);
+    this.scrapes.watch(cx);
     if (this.gate || (!this.overlay && panelAction(layout()).shown === false)) return;
     this.crawls.tick(cx);
     if (this.tab === "browsers") this.browsers.tick(cx);
@@ -133,6 +137,7 @@ export default class Scrapfly extends View {
   close(cx) {
     if (this.isButton) return;
     this.keyboard.field = null;
+    this.scrapes.release(this.scraping?.key);
     this.saved.commit(cx);
     if (this.settingsOpen) this.settings.commit(cx);
   }
@@ -142,6 +147,7 @@ export default class Scrapfly extends View {
     this.tab = tab;
     remember("tab", tab);
     this.picker = null;
+    this.copied = null;
     this.crawls.confirm = null;
     this.browsers.confirm = null;
     if (tab === "browsers") this.browsers.load(cx);
@@ -170,6 +176,12 @@ export default class Scrapfly extends View {
 
   scrapeUrl(url, options, cx) {
     if (this.scraping) return;
+    const refusal = this.scrapes.refusal();
+    if (refusal) {
+      this.scrapeError = refusal;
+      cx.notify();
+      return;
+    }
     this.result = null;
     this.picker = null;
     this.sent = null;
@@ -182,6 +194,7 @@ export default class Scrapfly extends View {
     cx.spawn(async (cx) => {
       try {
         await mkdir(folder, { recursive: true });
+        this.scraping.key = this.scrapes.add(url, file);
         const result = await scrape(exec, url, { ...options, output: file });
         this.viewer.set_value(result.content.slice(0, PREVIEW_CHARS));
         this.result = { ...result, requested: url, file };
@@ -190,6 +203,7 @@ export default class Scrapfly extends View {
         this.scrapeError = this.problem(error);
         if (await this.wasSaved(folder, name)) this.scrapeError.hint = `The page was saved to ${file}`;
       }
+      if (this.scraping.key) this.scrapes.forget(this.scraping.key);
       this.scraping = null;
       this.loadAccount(cx);
     });
@@ -206,8 +220,11 @@ export default class Scrapfly extends View {
 
   async prune(folder, newest) {
     try {
-      for (const name of oldResultFiles(await readdir(folder), new Date())) {
-        if (name !== newest) await unlink(`${folder}/${name}`);
+      const names = await readdir(folder);
+      const kept = this.scrapes.files();
+      if (!kept) return;
+      for (const name of oldResultFiles(names, new Date())) {
+        if (name !== newest && !kept.has(`${folder}/${name}`)) await unlink(`${folder}/${name}`);
       }
     } catch (error) {
       console.log(`scrapfly: could not delete old result files in ${folder}: ${error?.message ?? error}`);
@@ -292,6 +309,14 @@ export default class Scrapfly extends View {
       this.picker = this.picker === key ? null : key;
       cx.notify();
     }, { disabled: this.sending });
+  }
+
+  copyButton(t, id, label, text) {
+    return this.button(t, id, this.copied === id ? "Copied" : label, (_event, cx) => {
+      cx.write_to_clipboard(text);
+      this.copied = id;
+      cx.notify();
+    });
   }
 
   sendPanel(t, id, key, makeText) {
@@ -399,6 +424,7 @@ export default class Scrapfly extends View {
         .child(this.button(t, "sf-scrape", "Scrape", (_event, cx) => this.submit(cx), { primary: true, disabled: Boolean(this.scraping) }))
         .when(this.saved.canSave(), (row) => row.child(this.button(t, "sf-save", "Save", (_event, cx) => this.saved.save(cx)))),
       notice && (() => div().flex_none().text_size(11).text_color(t.muted).child(notice)),
+      ...this.scrapes.lines(t),
       (!saved || saved.length > 0) && (() => this.saved.render(t)),
       () => h_flex().flex_none().flex_wrap().gap(12)
         .child(this.toggle(t, "renderJs", "Render JavaScript", "Loads the page in a browser. Costs more credits."))

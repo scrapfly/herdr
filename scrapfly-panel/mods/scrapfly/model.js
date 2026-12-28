@@ -1,7 +1,6 @@
-import { addCrawl, cleanUrl, fileStamp, hideLogin, shownUrl, updateCrawl } from "./cli.js";
+import { addCrawl, cleanUrl, CRAWL_START_TIMEOUT_MS, fileStamp, hideLogin, SCRAPE_TIMEOUT_MS, shownUrl, updateCrawl } from "./cli.js";
 
 export const DASHBOARD = "https://scrapfly.io/dashboard";
-const START_TIMEOUT_MS = 160_000;
 const RESULT_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -82,14 +81,23 @@ export function crawlList(value) {
   return Array.isArray(value) && value.every(isCrawl) ? value : null;
 }
 
-export function pendingStarts(value) {
+const isStart = (start) => isObject(start) && typeof start.url === "string" && typeof start.startedAt === "number";
+
+function records(value, isValid) {
   if (value === undefined || value === null) return {};
-  const valid = isObject(value) &&
-    Object.values(value).every((start) => isObject(start) && typeof start.url === "string" && typeof start.startedAt === "number");
-  return valid ? value : null;
+  return isObject(value) && Object.values(value).every(isValid) ? value : null;
 }
 
-const isDoubtful = (start, now) => Boolean(start.failed) || now - start.startedAt > START_TIMEOUT_MS;
+export const pendingStarts = (value) => records(value, isStart);
+export const scrapeRecords = (value) => records(value, (record) => isStart(record) && typeof record.file === "string");
+
+export function leftoverState(record, now, size, lastSize) {
+  const late = now - record.startedAt > SCRAPE_TIMEOUT_MS;
+  if (size !== null && (late || (size > 0 && size === lastSize))) return "finished";
+  return late ? "lost" : "running";
+}
+
+const isDoubtful = (start, now) => Boolean(start.failed) || now - start.startedAt > CRAWL_START_TIMEOUT_MS;
 
 export function splitStarts(pending, now) {
   const entries = Object.entries(pending);
