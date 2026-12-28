@@ -118,18 +118,18 @@ export default class Scrapfly extends View {
         this.account = account;
         this.accountError = null;
         this.gate = null;
+        watchCredits(account, currentSettings().lowCredits);
         if (!account.blocked) {
           this.quota = false;
           this.crawls.stopped = false;
         }
       } catch (error) {
         if (seq !== this.accountSeq) return;
-        this.account = null;
+        if (GATES[error?.kind]) this.account = null;
         this.gate = null;
         this.accountError = this.problem(error).message;
       }
       this.accountBusy = false;
-      watchCredits(this.account, currentSettings().lowCredits);
       cx.notify();
     });
   }

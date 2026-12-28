@@ -9,7 +9,8 @@ const CRAWLS_KEY = "scrapfly.crawls";
 const PENDING_KEY = "scrapfly.pending";
 const CRAWL_MS = 5000;
 const BROWSERS_MS = 15_000;
-const STOP_KINDS = ["login", "missing", "quota"];
+const GATE_KINDS = ["login", "missing"];
+const STOP_KINDS = [...GATE_KINDS, "quota"];
 const NOTHING_STARTED = [...STOP_KINDS, "rate"];
 const UNREADABLE = "The saved crawl list can't be read";
 const startedUrls = new Map();
@@ -369,7 +370,7 @@ export class Browsers {
         this.error = null;
       } catch (error) {
         if (seq !== this.seq) return;
-        this.sessions = null;
+        if (GATE_KINDS.includes(error?.kind)) this.sessions = null;
         this.error = this.panel.problem(error);
       }
       this.loading = false;

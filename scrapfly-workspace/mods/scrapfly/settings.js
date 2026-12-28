@@ -70,7 +70,7 @@ export class Settings {
       if (currentSettings().lowCredits !== value) {
         this.set(field, value, cx);
         setShared(WARNED_KEY, false);
-        watchCredits(this.panel.account, value);
+        watchCredits(this.panel.accountError ? null : this.panel.account, value);
       }
     } else this.set(field, value, cx);
     this.loaded[field] = String(value ?? "");
