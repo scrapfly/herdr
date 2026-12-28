@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Scrapfly",
+  "focusable": true,
+  "overlay": { "kind": "window", "key": "scrapfly", "width": 520, "height": 640, "frame": "none" },
+  "palette": [{ "title": "Scrapfly", "command": "mod.open", "args": { "name": "scrapfly" }, "words": "scrape crawl browser credits" }]
+}

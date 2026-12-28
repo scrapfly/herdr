@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -10 400 400" width="400" height="400" fill="none">
+<title>Scrapfly</title>
+<g id="mark" stroke="#4ea8f1" stroke-linejoin="miter" stroke-linecap="butt">
+<path id="body" d="M170.349 91.85 L208.28 132.26 L208.28 246.74 L170.349 287.15 L132.42 246.74 L132.42 132.26 Z" stroke-width="17" pathLength="1"/>
+<path id="leg-l1" d="M132.42 136.94 L108.83 136.94 L76.23 106 L76.23 37.13" stroke-width="17" pathLength="1"/>
+<path id="leg-l2" d="M132.42 171.24 L86.26 171.24 L34.36 122.35" stroke-width="17" pathLength="1"/>
+<path id="leg-l3" d="M132.42 207.76 L86.26 207.76 L34.36 256.65" stroke-width="17" pathLength="1"/>
+<path id="leg-l4" d="M132.42 242.06 L108.83 242.06 L76.23 273 L76.23 341.87" stroke-width="17" pathLength="1"/>
+<path id="leg-r1" d="M208.278 136.94 L231.868 136.94 L264.468 106 L264.468 37.13" stroke-width="17" pathLength="1"/>
+<path id="leg-r2" d="M208.278 171.24 L254.438 171.24 L306.338 122.35" stroke-width="17" pathLength="1"/>
+<path id="leg-r3" d="M208.278 207.76 L254.438 207.76 L306.338 256.65" stroke-width="17" pathLength="1"/>
+<path id="leg-r4" d="M208.278 242.06 L231.868 242.06 L264.468 273 L264.468 341.87" stroke-width="17" pathLength="1"/>
+<path id="node-l1" d="M76.23 37.13 A14.75 14.75 0 1 1 75.91 7.63 A14.75 14.75 0 1 1 76.23 37.13 A14.75 14.75 0 0 1 73.16 36.84" stroke-width="16.6" pathLength="1"/>
+<path id="node-l2" d="M34.36 122.35 A14.75 14.75 0 1 1 12.94 102.07 A14.75 14.75 0 1 1 34.36 122.35 A14.75 14.75 0 0 1 32.02 124.36" stroke-width="16.6" pathLength="1"/>
+<path id="node-l3" d="M34.36 256.65 A14.75 14.75 0 1 1 12.94 276.93 A14.75 14.75 0 1 1 34.36 256.65 A14.75 14.75 0 0 1 36.24 259.10" stroke-width="16.6" pathLength="1"/>
+<path id="node-l4" d="M76.23 341.87 A14.75 14.75 0 1 1 75.91 371.37 A14.75 14.75 0 1 1 76.23 341.87 A14.75 14.75 0 0 1 79.29 342.23" stroke-width="16.6" pathLength="1"/>
+<path id="node-r1" d="M264.47 37.13 A14.75 14.75 0 1 1 264.79 7.63 A14.75 14.75 0 1 1 264.47 37.13 A14.75 14.75 0 0 1 261.40 36.77" stroke-width="16.6" pathLength="1"/>
+<path id="node-r2" d="M306.34 122.35 A14.75 14.75 0 1 1 327.76 102.07 A14.75 14.75 0 1 1 306.34 122.35 A14.75 14.75 0 0 1 304.46 119.90" stroke-width="16.6" pathLength="1"/>
+<path id="node-r3" d="M306.34 256.65 A14.75 14.75 0 1 1 327.76 276.93 A14.75 14.75 0 1 1 306.34 256.65 A14.75 14.75 0 0 1 308.68 254.64" stroke-width="16.6" pathLength="1"/>
+<path id="node-r4" d="M264.47 341.87 A14.75 14.75 0 1 1 264.79 371.37 A14.75 14.75 0 1 1 264.47 341.87 A14.75 14.75 0 0 1 267.54 342.16" stroke-width="16.6" pathLength="1"/>
+</g></svg>

@@ -1,0 +1,91 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Scrapfly",
+  "theme": { "light": "scrapfly-day", "dark": "scrapfly-night" },
+  "font": "IBM Plex Mono",
+  "font_weight": 400,
+  "font_weight_bold": 600,
+  "ui_font": "IBM Plex Sans",
+  "divider": { "width": 1, "color": "#00000000", "hover": "accent" },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": { "px": 240 },
+      "min": 40,
+      "max": 480,
+      "divider": { "width": 1, "color": "#00000000", "hover": "accent" },
+      "children": [
+        { "id": "spaces", "type": "block", "content": { "mod": "scrapfly-spaces" } },
+        { "id": "agents", "type": "block", "content": { "mod": "scrapfly-agents" } }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "min": 320,
+      "resizable": false,
+      "children": [
+        {
+          "id": "top-bar",
+          "type": "row",
+          "size": { "px": 30 },
+          "resizable": false,
+          "children": [
+            { "id": "tabs", "type": "block", "content": { "mod": "scrapfly-tabs" } },
+            { "id": "scrapfly-button", "type": "block", "size": { "px": 40 }, "content": { "mod": "scrapfly", "props": { "button": true, "brand": true } } }
+          ]
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "divider": { "width": 1, "color": "#00000000", "hover": "accent" },
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "min": 320,
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 6,
+                  "radius": 0,
+                  "border": { "width": 1, "color": "border" },
+                  "focus": { "width": 1, "color": "accent" }
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "hidden": true,
+              "size": { "px": 320 },
+              "min": 260,
+              "max": 640,
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "active": "files",
+                  "children": [
+                    { "id": "files", "type": "block", "content": { "mod": "files", "props": { "bare": true } } },
+                    { "id": "changes", "type": "block", "content": { "mod": "changes", "props": { "bare": true } } }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scrapfly",
+      "type": "block",
+      "size": { "px": 380 },
+      "min": 300,
+      "max": 640,
+      "content": { "mod": "scrapfly", "props": { "brand": true } }
+    }
+  ]
+}
