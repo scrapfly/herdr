@@ -21,9 +21,9 @@ Click the gear in the panel to pick a banner scene, an accent color and the row 
 
 | Saved scrapes and settings | Folders with colors and icons |
 | --- | --- |
-| <img src="scrapfly-panel/preview.png" alt="The panel with two saved scrapes, next to its settings page" width="420"> | <img src=".github/assets/folder-menu.png" alt="The folder menu with rename, new folder, colors, icons and delete" width="420"> |
+| <img src="scrapfly-panel/preview.png" alt="The panel with two saved scrapes and a result, next to its settings page" width="420"> | <img src=".github/assets/folder-menu.png" alt="The folder menu with rename, new folder, colors, icons and delete" width="420"> |
 
-Names, folder icons, terminal text and credits are blurred in the screenshots.
+The names, results and credits in the screenshots are made up.
 
 ## Set up
 
