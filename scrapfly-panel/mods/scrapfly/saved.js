@@ -123,7 +123,7 @@ export class Saved {
   render(t) {
     const list = this.list();
     if (!list) return this.unreadable(t);
-    const area = v_flex().id("sf-saved").flex_none().max_h(150).overflow_y_scrollbar().p(4).gap(4)
+    const area = v_flex().id("sf-saved").flex_none().when(list.length > 3, (box) => box.h(150).overflow_y_scrollbar()).p(4).gap(4)
       .border(1).border_dashed().border_color(t.border).bg(t.surface);
     return this.panel.keyboard.scroller(area, this.scroll, list.map((item) => () => this.row(t, item)));
   }

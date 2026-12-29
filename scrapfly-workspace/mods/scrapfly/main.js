@@ -323,7 +323,7 @@ export default class Scrapfly extends View {
     const list = this.picker === key ? localAgents(agents(), spaces()) : null;
     const sent = this.sent?.key === key ? this.sent : null;
     return v_flex().flex_none().gap(4)
-      .when(Boolean(list), (el) => el.child(this.keyboard.scroller(v_flex().id(`${id}-agents`).max_h(150).overflow_y_scrollbar().p(4).gap(2)
+      .when(Boolean(list), (el) => el.child(this.keyboard.scroller(v_flex().id(`${id}-agents`).when(list.length > 5, (box) => box.h(150).overflow_y_scrollbar()).p(4).gap(2)
         .border(1).border_dashed().border_color(t.border).bg(t.surface), this.pickerScroll, [
         list.length === 0 && (() => div().px(6).py(4).text_size(12).text_color(t.muted).child("No agents on this computer")),
         ...list.map((agent) => () => {
