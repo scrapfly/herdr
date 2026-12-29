@@ -214,6 +214,8 @@ export const hideLogin = (text) => text
 
 export const shownUrl = (url) => hideLogin(url).replace(/([?#]).*/s, "$1…");
 
+const FINISHED = ["no_more_urls", "backlog_empty"];
+
 const STOP_REASONS = {
   page_limit: "reached the page limit",
   max_api_credit: "reached the credit limit",
@@ -227,7 +229,7 @@ const STOP_REASONS = {
 };
 
 export function stopNote({ state, reason }) {
-  if (state === "running" || !reason || reason === "no_more_urls") return null;
+  if (state === "running" || !reason || FINISHED.includes(reason)) return null;
   return Object.hasOwn(STOP_REASONS, reason) ? STOP_REASONS[reason] : String(reason).replaceAll("_", " ");
 }
 

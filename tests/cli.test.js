@@ -380,6 +380,7 @@ test("the crawl message pages through everything that was visited", () => {
 
 test("only a finished crawl that was cut short says why", () => {
   assert.equal(stopNote({ state: "done", reason: "no_more_urls" }), null);
+  assert.equal(stopNote({ state: "done", reason: "backlog_empty" }), null);
   assert.equal(stopNote({ state: "done", reason: null }), null);
   assert.equal(stopNote({ state: "running", reason: "page_limit" }), null);
   assert.equal(stopNote({ state: "cancelled", reason: "user_cancelled" }), "cancelled by a user");
