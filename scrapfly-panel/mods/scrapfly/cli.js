@@ -49,7 +49,7 @@ export async function call(exec, args, timeout = 30000) {
     result = await exec("scrapfly", args, { timeout });
   } catch (error) {
     const reason = String(error?.message ?? error);
-    if (/cannot start/i.test(reason)) throw new CliError("missing", reason, null, { cause: error });
+    if (/cannot (start|run) scrapfly/i.test(reason)) throw new CliError("missing", reason, null, { cause: error });
     if (/took longer than|timed out/i.test(reason)) {
       throw failed(`scrapfly did not finish within ${timeout / 1000} seconds`, { cause: error });
     }

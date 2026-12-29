@@ -165,8 +165,13 @@ for (const [title, kind, error, notice] of [
 }
 
 test("a computer without the CLI is told apart from a failed scrape", async () => {
-  const { exec } = fakeExec(new Error("cannot start scrapfly: No such file or directory"));
-  await assert.rejects(scrape(exec, PAGE_URL), { name: "CliError", kind: "missing" });
+  for (const reason of [
+    "`herdr.exec`: cannot run scrapfly: No such file or directory (os error 2)",
+    "cannot start scrapfly: No such file or directory",
+  ]) {
+    const { exec } = fakeExec(new Error(reason));
+    await assert.rejects(scrape(exec, PAGE_URL), { name: "CliError", kind: "missing" });
+  }
 });
 
 test("a scrape that never finishes says how long it waited", async () => {
