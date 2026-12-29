@@ -421,8 +421,8 @@ export default class Scrapfly extends View {
     return this.keyboard.scroller(tab, this.scrapeScroll, [
       () => h_flex().flex_none().gap(6).items_center()
         .child(this.field(t, this.url))
-        .child(this.button(t, "sf-scrape", "Scrape", (_event, cx) => this.submit(cx), { primary: true, disabled: Boolean(this.scraping) }))
-        .when(this.saved.canSave(), (row) => row.child(this.button(t, "sf-save", "Save", (_event, cx) => this.saved.save(cx)))),
+        .when(this.saved.canSave(), (row) => row.child(this.button(t, "sf-save", "Save", (_event, cx) => this.saved.save(cx))))
+        .child(this.button(t, "sf-scrape", "Scrape", (_event, cx) => this.submit(cx), { primary: true, disabled: Boolean(this.scraping) })),
       notice && (() => div().flex_none().text_size(11).text_color(t.muted).child(notice)),
       ...this.scrapes.lines(t),
       (!saved || saved.length > 0) && (() => this.saved.render(t)),
