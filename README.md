@@ -76,3 +76,7 @@ node --test tests/*.test.js
 The panel mod is in both folders, so each one can be installed alone. Edit `scrapfly-panel/mods/scrapfly`, then copy it over `scrapfly-workspace/mods/scrapfly`. A test fails if they differ.
 
 See the [Scrapfly docs](https://scrapfly.io/docs) for the products.
+
+## License
+
+[MIT](LICENSE). The IBM Plex fonts keep their own [license](scrapfly-panel/mods/scrapfly/fonts/LICENSE-IBMPlex.txt).
