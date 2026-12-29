@@ -58,7 +58,8 @@ export async function call(exec, args, timeout = 30000) {
   if (result.code !== 0) {
     const error = parseJson(result.stderr.slice(result.stderr.indexOf("{")))?.error;
     if (typeof error?.message !== "string") throw failed(`scrapfly exited with code ${result.code}`);
-    const cliError = new CliError(errorKind(error), error.message, error.hint || null);
+    const message = error.message.replace(/\b(?:Get|Post|Put|Delete) "[^"]*": /, "Couldn't reach Scrapfly: ");
+    const cliError = new CliError(errorKind(error), message, error.hint || null);
     cliError.refused = isRefusal(error);
     throw cliError;
   }

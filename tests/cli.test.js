@@ -174,6 +174,18 @@ test("a computer without the CLI is told apart from a failed scrape", async () =
   }
 });
 
+test("a network error says Scrapfly can't be reached without showing the request", async () => {
+  for (const method of ["Get", "Post"]) {
+    const { exec } = fakeExec(failure({
+      message: `${method} "https://api.scrapfly.io/scrape?format=markdown&url=https%3A%2F%2Fh.com%2F%3Ftoken%3DSECRET": dial tcp: lookup api.scrapfly.io: no such host`,
+    }));
+    await assert.rejects(scrape(exec, PAGE_URL), {
+      kind: "failed",
+      message: "Couldn't reach Scrapfly: dial tcp: lookup api.scrapfly.io: no such host",
+    });
+  }
+});
+
 test("a scrape that never finishes says how long it waited", async () => {
   const { exec, calls } = fakeExec(new Error("scrapfly took longer than 180000 ms"));
   await assert.rejects(scrape(exec, PAGE_URL), { kind: "failed", message: /within 180 seconds/ });
