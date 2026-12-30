@@ -486,7 +486,7 @@ export default class Scrapfly extends View {
       .child(v_flex().flex_1().min_h(0)
         .when(Boolean(this.overlay), (el) => el.on_mouse_down("left", (_event, cx) => cx.stop_propagation()))
         .child(this.body(t))
-        .child(creditsStrip(t, this.account, this.accountError, current.lowCredits)));
+        .when(Boolean(this.account) || !this.gate, (el) => el.child(creditsStrip(t, this.account, this.accountError, current.lowCredits))));
     return this.keyboard.root(root, this.url);
   }
 }

@@ -435,6 +435,10 @@ test("a failed credits refresh keeps the last credits beside the error, and logg
   await panel.click("Refresh");
   assert.match(panel.text(), /Log in to Scrapfly\nRun this command in a terminal\.\nscrapfly auth login/);
   assert.doesNotMatch(panel.text(), /credits left/);
+  assert.doesNotMatch(panel.text(), /Couldn't read credits|Reading credits/);
+  app.cli.account = new Error("network is down");
+  await panel.click("Try again");
+  assert.match(panel.text(), /Couldn't read credits: network is down/);
 });
 
 test("a failed credits refresh never warns about low credits, not even for a level set after it", async () => {

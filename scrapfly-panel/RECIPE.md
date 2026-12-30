@@ -13,7 +13,7 @@ A 520 x 640 floating window, or a docked block that fills its space and works fr
 - **Scrape:** URL field with a Scrape button, two switches (Render JavaScript, Unblocker), then the result: final URL, HTTP status, credits, duration, a read-only viewer with the page as markdown, the path of the saved file, and Send to agent, Copy and Open log. Your saved scrapes are listed here too, and so is any scrape that was cut off when the panel closed.
 - **Crawls:** URL field, Max pages (10), Max credits (50) and Start; a field to add a crawl by its ID; then one card per crawl with its state, pages visited, failed and queued, credits, why it stopped early, and Copy ID.
 - **Browsers:** one row per active session with a short ID, proxy pool, running time and Close.
-- **Credits strip (32px):** plan, credits left of the total, and a 60px bar. Hover shows the renewal date and concurrency. If a refresh fails, the last value stays and the error shows beside it.
+- **Credits strip (32px):** plan, credits left of the total, and a 60px bar. Hover shows the renewal date and concurrency. If a refresh fails, the last value stays and the error shows beside it. It is hidden while the login or install message shows and no account is loaded.
 
 Every corner is square and every line is 1px dashed; only the keyboard ring is solid. The floating window draws its own border in place of Herdr's frame. With `{"brand": true}` in the block's props, a docked panel has a dashed left edge and a 100px pixel banner on top, day or night with the appearance. The floating window has no banner.
 
